@@ -11,6 +11,8 @@
 //! its top three bits, was changed from `0x1F` to `0x5F` (profile 0 to 2):
 //! the colour config then reads otherwise and the tile data no longer decodes.
 
+#![cfg(feature = "rust_api")]
+
 use rav1d::{Decoder, Rav1dError, Settings};
 
 const DAMAGED_STILL: &[u8] = include_bytes!("data/on_error_damaged_still.obu");

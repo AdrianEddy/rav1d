@@ -11,6 +11,8 @@
 //! the decoder logs it as malformed and goes on, and as it holds no frame, there is
 //! no picture.
 
+#![cfg(feature = "rust_api")]
+
 use rav1d::{Decoder, Rav1dError, Settings};
 
 /// `(what, OBU)`.

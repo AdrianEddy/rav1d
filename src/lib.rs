@@ -140,6 +140,7 @@ mod qm;
 mod recon;
 mod refmvs;
 /// This API copies that of `dav1d-rs`, and should function as a drop-in replacement, aside from `dav1d::Error` being renamed to `Rav1dError`
+#[cfg(feature = "rust_api")]
 pub mod rust_api;
 mod scan;
 mod tables;
@@ -154,6 +155,7 @@ use std::sync::{Arc, Once};
 use std::{cmp, mem, ptr, slice, thread};
 
 use parking_lot::Mutex;
+#[cfg(feature = "rust_api")]
 pub use rust_api::*;
 use to_method::To as _;
 

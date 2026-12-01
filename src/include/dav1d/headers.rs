@@ -4,11 +4,13 @@ use std::fmt::{Debug, Display, Formatter};
 use std::ops::{BitAnd, Deref, Sub};
 use std::sync::Arc;
 
+#[cfg(feature = "rust_api")]
 use av_data::pixel;
 use strum::{EnumCount, FromRepr};
 
 use crate::align::ArrayDefault;
 use crate::enum_map::EnumKey;
+#[cfg(feature = "rust_api")]
 use crate::error::Rav1dError;
 use crate::levels::SegmentId;
 use crate::relaxed_atomic::RelaxedAtomic;
@@ -569,6 +571,7 @@ impl Rav1dColorPrimaries {
     }
 }
 
+#[cfg(feature = "rust_api")]
 impl From<Rav1dColorPrimaries> for pixel::ColorPrimaries {
     fn from(val: Rav1dColorPrimaries) -> Self {
         use Rav1dColorPrimaries::*;
@@ -671,6 +674,7 @@ impl Rav1dTransferCharacteristics {
     }
 }
 
+#[cfg(feature = "rust_api")]
 impl From<Rav1dTransferCharacteristics> for pixel::TransferCharacteristic {
     fn from(val: Rav1dTransferCharacteristics) -> Self {
         use Rav1dTransferCharacteristics::*;
@@ -762,6 +766,7 @@ impl Rav1dMatrixCoefficients {
     }
 }
 
+#[cfg(feature = "rust_api")]
 impl From<Rav1dMatrixCoefficients> for pixel::MatrixCoefficients {
     fn from(val: Rav1dMatrixCoefficients) -> Self {
         use Rav1dMatrixCoefficients::*;
@@ -823,6 +828,7 @@ impl From<Rav1dChromaSamplePosition> for Dav1dChromaSamplePosition {
     }
 }
 
+#[cfg(feature = "rust_api")]
 impl TryFrom<Rav1dChromaSamplePosition> for pixel::ChromaLocation {
     type Error = Rav1dError;
 
@@ -875,6 +881,7 @@ impl Rav1dColorRange {
     }
 }
 
+#[cfg(feature = "rust_api")]
 impl From<Rav1dColorRange> for pixel::YUVRange {
     fn from(value: Rav1dColorRange) -> Self {
         match value {

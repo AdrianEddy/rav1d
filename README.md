@@ -43,6 +43,8 @@ The following feature flags are supported:
   platform.
 * `bitdepth_8` - Enables support for 8 bitdepth decoding.
 * `bitdepth_16` - Enables support for 10 and 12 bitdepth decoding.
+* `rust_api` - Enables the Rust API (`rav1d::Decoder` and its types), a drop-in
+  replacement for `dav1d-rs`. It needs the `av-data` crate; the C API doesn't.
 
 All of these features are enabled by default. In order to build a version of
 `librav1d` that disables one or more of these features use the
