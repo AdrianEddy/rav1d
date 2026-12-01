@@ -12,7 +12,7 @@ use crate::include::common::attributes::clz;
 use crate::include::common::intops::{inv_recenter, ulog2};
 
 #[cfg(all(feature = "asm", target_feature = "sse2"))]
-extern "C" {
+extern "C-unwind" {
     fn dav1d_msac_decode_hi_tok_sse2(s: *mut MsacAsmContext, cdf: *mut u16) -> c_uint;
     fn dav1d_msac_decode_bool_sse2(s: *mut MsacAsmContext, f: c_uint) -> c_uint;
     fn dav1d_msac_decode_bool_equi_sse2(s: *mut MsacAsmContext) -> c_uint;
@@ -36,7 +36,7 @@ extern "C" {
 }
 
 #[cfg(all(feature = "asm", target_arch = "x86_64"))]
-extern "C" {
+extern "C-unwind" {
     fn dav1d_msac_decode_symbol_adapt16_avx2(
         s: &mut MsacAsmContext,
         cdf: *mut u16,
@@ -46,7 +46,7 @@ extern "C" {
 }
 
 #[cfg(all(feature = "asm", target_feature = "neon"))]
-extern "C" {
+extern "C-unwind" {
     fn dav1d_msac_decode_hi_tok_neon(s: *mut MsacAsmContext, cdf: *mut u16) -> c_uint;
     fn dav1d_msac_decode_bool_neon(s: *mut MsacAsmContext, f: c_uint) -> c_uint;
     fn dav1d_msac_decode_bool_equi_neon(s: *mut MsacAsmContext) -> c_uint;
@@ -69,7 +69,7 @@ extern "C" {
 }
 
 pub struct Rav1dMsacDSPContext {
-    symbol_adapt16: unsafe extern "C" fn(
+    symbol_adapt16: unsafe extern "C-unwind" fn(
         s: &mut MsacAsmContext,
         cdf: *mut u16,
         n_symbols: usize,
@@ -196,7 +196,7 @@ pub struct MsacAsmContext {
     pub cnt: c_int,
     allow_update_cdf: c_int,
     #[cfg(all(feature = "asm", target_arch = "x86_64"))]
-    symbol_adapt16: unsafe extern "C" fn(
+    symbol_adapt16: unsafe extern "C-unwind" fn(
         s: &mut MsacAsmContext,
         cdf: *mut u16,
         n_symbols: usize,
@@ -434,7 +434,7 @@ fn rav1d_msac_decode_symbol_adapt_rust(s: &mut MsacContext, cdf: &mut [u16], n_s
 /// in [`rav1d_msac_decode_symbol_adapt16`].
 #[cfg_attr(not(all(feature = "asm", target_arch = "x86_64")), allow(dead_code))]
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn rav1d_msac_decode_symbol_adapt_c(
+unsafe extern "C-unwind" fn rav1d_msac_decode_symbol_adapt_c(
     s: &mut MsacAsmContext,
     cdf: *mut u16,
     n_symbols: usize,

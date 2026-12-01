@@ -172,7 +172,7 @@ unsafe fn print_stats(istty: c_int, n: c_uint, num: c_uint, elapsed: u64, i_fps:
     fputs(buf.as_mut_ptr(), stderr());
 }
 
-unsafe extern "C" fn picture_alloc(
+unsafe extern "C-unwind" fn picture_alloc(
     p: *mut Dav1dPicture,
     _: Option<SendSyncNonNull<c_void>>,
 ) -> Dav1dResult {
@@ -233,7 +233,10 @@ unsafe extern "C" fn picture_alloc(
     Dav1dResult(0)
 }
 
-unsafe extern "C" fn picture_release(p: *mut Dav1dPicture, _: Option<SendSyncNonNull<c_void>>) {
+unsafe extern "C-unwind" fn picture_release(
+    p: *mut Dav1dPicture,
+    _: Option<SendSyncNonNull<c_void>>,
+) {
     if let Some(data) = (*p).allocator_data {
         free(data.as_ptr().as_ptr());
     }

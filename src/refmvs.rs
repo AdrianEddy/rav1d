@@ -188,7 +188,7 @@ pub struct RefMvsCandidate {
     pub weight: i32,
 }
 
-wrap_fn_ptr!(pub(crate) unsafe extern "C" fn load_tmvs(
+wrap_fn_ptr!(pub(crate) unsafe extern "C-unwind" fn load_tmvs(
     rf: &AsmRefMvsFrame,
     tile_row_idx: i32,
     col_start8: i32,
@@ -287,7 +287,7 @@ impl load_tmvs::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn save_tmvs(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn save_tmvs(
     rp_ptr: *mut RefMvsTemporalBlock,
     stride: isize,
     rr: &[*const RefMvsBlock; 31],
@@ -369,7 +369,7 @@ impl save_tmvs::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn splat_mv(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn splat_mv(
     rr: *mut *mut RefMvsBlock,
     rmv: &Align16<RefMvsBlock>,
     bx4: i32,
@@ -1395,7 +1395,7 @@ pub(crate) fn rav1d_refmvs_tile_sbrow_init(
 ///
 /// Must be called by [`load_tmvs::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn load_tmvs_c(
+unsafe extern "C-unwind" fn load_tmvs_c(
     rf: &AsmRefMvsFrame,
     tile_row_idx: i32,
     col_start8: i32,
@@ -1528,7 +1528,7 @@ fn load_tmvs_rust(
 ///
 /// Must be called by [`save_tmvs::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn save_tmvs_c(
+unsafe extern "C-unwind" fn save_tmvs_c(
     _rp: *mut RefMvsTemporalBlock,
     stride: isize,
     _rr: &[*const RefMvsBlock; 31],
@@ -1717,7 +1717,7 @@ pub(crate) fn rav1d_refmvs_init_frame(
 ///
 /// Must be called by [`splat_mv::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn splat_mv_c(
+unsafe extern "C-unwind" fn splat_mv_c(
     rr: *mut *mut RefMvsBlock,
     rmv: &Align16<RefMvsBlock>,
     bx4: i32,

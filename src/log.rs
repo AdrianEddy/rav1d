@@ -6,7 +6,7 @@ use std::ptr::fn_addr_eq;
 
 use crate::send_sync_non_null::SendSyncNonNull;
 
-pub type Dav1dLoggerCallback = unsafe extern "C" fn(
+pub type Dav1dLoggerCallback = unsafe extern "C-unwind" fn(
     // [`Dav1dLogger::cookie`].
     cookie: Option<SendSyncNonNull<c_void>>,
     // A `printf`-style format specifier.
@@ -129,7 +129,7 @@ impl Rav1dLog for Option<Rav1dLogger> {
 mod marker {
     use super::*;
 
-    type Callback = extern "C" fn(cookie: *mut c_void, fmt: *const c_char);
+    type Callback = extern "C-unwind" fn(cookie: *mut c_void, fmt: *const c_char);
 
     const fn cast(callback: Callback) -> Dav1dLoggerCallback {
         // SAFETY: It should always be safe to ignore variadic args.
@@ -140,7 +140,7 @@ mod marker {
     pub const STDOUT: Dav1dLoggerCallback = {
         /// Create an empty [`Dav1dLoggerCallback`] for use as a marker `fn`
         /// for special `fn`s stored in [`Dav1dLogger::callback`].
-        extern "C" fn stdout(_cookie: *mut c_void, _fmt: *const c_char) {
+        extern "C-unwind" fn stdout(_cookie: *mut c_void, _fmt: *const c_char) {
             // The `fn` needs a unique body so that
             // multiple ones don't get optimized into the same `fn`.
             unimplemented!(stringify!(stdout));
@@ -151,7 +151,7 @@ mod marker {
     pub const STDERR: Dav1dLoggerCallback = {
         /// Create an empty [`Dav1dLoggerCallback`] for use as a marker `fn`
         /// for special `fn`s stored in [`Dav1dLogger::callback`].
-        extern "C" fn stderr(_cookie: *mut c_void, _fmt: *const c_char) {
+        extern "C-unwind" fn stderr(_cookie: *mut c_void, _fmt: *const c_char) {
             // The `fn` needs a unique body so that
             // multiple ones don't get optimized into the same `fn`.
             unimplemented!(stringify!(stderr));

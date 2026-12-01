@@ -1026,7 +1026,7 @@ fn resize_rust<BD: BitDepth>(
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn mc(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn mc(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     src_ptr: *const DynPixel,
@@ -1067,7 +1067,7 @@ impl mc::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn mc_scaled(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn mc_scaled(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     src_ptr: *const DynPixel,
@@ -1112,7 +1112,7 @@ impl mc_scaled::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn warp8x8(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn warp8x8(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     src_ptr: *const DynPixel,
@@ -1151,7 +1151,7 @@ impl warp8x8::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn mct(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn mct(
     tmp: *mut i16,
     src_ptr: *const DynPixel,
     src_stride: isize,
@@ -1184,7 +1184,7 @@ impl mct::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn mct_scaled(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn mct_scaled(
     tmp: *mut i16,
     src_ptr: *const DynPixel,
     src_stride: isize,
@@ -1221,7 +1221,7 @@ impl mct_scaled::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn warp8x8t(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn warp8x8t(
     tmp: *mut i16,
     tmp_stride: usize,
     src_ptr: *const DynPixel,
@@ -1260,7 +1260,7 @@ impl warp8x8t::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn avg(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn avg(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     tmp1: &[i16; COMPINTER_LEN],
@@ -1290,7 +1290,7 @@ impl avg::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn w_avg(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn w_avg(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     tmp1: &[i16; COMPINTER_LEN],
@@ -1322,7 +1322,7 @@ impl w_avg::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn mask(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn mask(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     tmp1: &[i16; COMPINTER_LEN],
@@ -1355,7 +1355,7 @@ impl mask::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn w_mask(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn w_mask(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     tmp1: &[i16; COMPINTER_LEN],
@@ -1389,7 +1389,7 @@ impl w_mask::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn blend(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn blend(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     tmp: *const [DynPixel; SCRATCH_INTER_INTRA_BUF_LEN],
@@ -1418,7 +1418,7 @@ impl blend::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn blend_dir(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn blend_dir(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     tmp: *const [DynPixel; SCRATCH_LAP_LEN],
@@ -1444,7 +1444,7 @@ impl blend_dir::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn emu_edge(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn emu_edge(
     bw: isize,
     bh: isize,
     iw: isize,
@@ -1485,7 +1485,7 @@ impl emu_edge::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn resize(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn resize(
     dst: *mut DynPixel,
     dst_stride: isize,
     src_ptr: *const DynPixel,
@@ -1553,7 +1553,7 @@ pub struct Rav1dMCDSPContext {
 ///
 /// Must be called by [`mc::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn put_c_erased<BD: BitDepth, const FILTER: usize>(
+unsafe extern "C-unwind" fn put_c_erased<BD: BitDepth, const FILTER: usize>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     _src_ptr: *const DynPixel,
@@ -1587,7 +1587,7 @@ unsafe extern "C" fn put_c_erased<BD: BitDepth, const FILTER: usize>(
 ///
 /// Must be called by [`mc_scaled::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn put_scaled_c_erased<BD: BitDepth, const FILTER: usize>(
+unsafe extern "C-unwind" fn put_scaled_c_erased<BD: BitDepth, const FILTER: usize>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     _src_ptr: *const DynPixel,
@@ -1625,7 +1625,7 @@ unsafe extern "C" fn put_scaled_c_erased<BD: BitDepth, const FILTER: usize>(
 ///
 /// Must be called by [`mct::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn prep_c_erased<BD: BitDepth, const FILTER: usize>(
+unsafe extern "C-unwind" fn prep_c_erased<BD: BitDepth, const FILTER: usize>(
     tmp: *mut i16,
     _src_ptr: *const DynPixel,
     _src_stride: isize,
@@ -1657,7 +1657,7 @@ unsafe extern "C" fn prep_c_erased<BD: BitDepth, const FILTER: usize>(
 ///
 /// Must be called by [`mct_scaled::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn prep_scaled_c_erased<BD: BitDepth, const FILTER: usize>(
+unsafe extern "C-unwind" fn prep_scaled_c_erased<BD: BitDepth, const FILTER: usize>(
     tmp: *mut i16,
     _src_ptr: *const DynPixel,
     _src_stride: isize,
@@ -1693,7 +1693,7 @@ unsafe extern "C" fn prep_scaled_c_erased<BD: BitDepth, const FILTER: usize>(
 ///
 /// Must be called by [`avg::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn avg_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn avg_c_erased<BD: BitDepth>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     tmp1: &[i16; COMPINTER_LEN],
@@ -1715,7 +1715,7 @@ unsafe extern "C" fn avg_c_erased<BD: BitDepth>(
 ///
 /// Must be called by [`w_avg::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn w_avg_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn w_avg_c_erased<BD: BitDepth>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     tmp1: &[i16; COMPINTER_LEN],
@@ -1738,7 +1738,7 @@ unsafe extern "C" fn w_avg_c_erased<BD: BitDepth>(
 ///
 /// Must be called by [`mask::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn mask_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn mask_c_erased<BD: BitDepth>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     tmp1: &[i16; COMPINTER_LEN],
@@ -1763,7 +1763,11 @@ unsafe extern "C" fn mask_c_erased<BD: BitDepth>(
 ///
 /// Must be called by [`w_mask::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn w_mask_c_erased<const SS_HOR: bool, const SS_VER: bool, BD: BitDepth>(
+unsafe extern "C-unwind" fn w_mask_c_erased<
+    const SS_HOR: bool,
+    const SS_VER: bool,
+    BD: BitDepth,
+>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     tmp1: &[i16; COMPINTER_LEN],
@@ -1789,7 +1793,7 @@ unsafe extern "C" fn w_mask_c_erased<const SS_HOR: bool, const SS_VER: bool, BD:
 ///
 /// Must be called by [`blend::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn blend_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn blend_c_erased<BD: BitDepth>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     tmp: *const [DynPixel; SCRATCH_INTER_INTRA_BUF_LEN],
@@ -1813,7 +1817,7 @@ unsafe extern "C" fn blend_c_erased<BD: BitDepth>(
 ///
 /// Must be called by [`blend_dir::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn blend_v_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn blend_v_c_erased<BD: BitDepth>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     tmp: *const [DynPixel; SCRATCH_LAP_LEN],
@@ -1834,7 +1838,7 @@ unsafe extern "C" fn blend_v_c_erased<BD: BitDepth>(
 ///
 /// Must be called by [`blend_dir::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn blend_h_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn blend_h_c_erased<BD: BitDepth>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     tmp: *const [DynPixel; SCRATCH_LAP_LEN],
@@ -1855,7 +1859,7 @@ unsafe extern "C" fn blend_h_c_erased<BD: BitDepth>(
 ///
 /// Must be called by [`warp8x8::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn warp_affine_8x8_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn warp_affine_8x8_c_erased<BD: BitDepth>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     _src_ptr: *const DynPixel,
@@ -1879,7 +1883,7 @@ unsafe extern "C" fn warp_affine_8x8_c_erased<BD: BitDepth>(
 ///
 /// Must be called by [`warp8x8t::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn warp_affine_8x8t_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn warp_affine_8x8t_c_erased<BD: BitDepth>(
     tmp: *mut i16,
     tmp_stride: usize,
     _src_ptr: *const DynPixel,
@@ -1900,7 +1904,7 @@ unsafe extern "C" fn warp_affine_8x8t_c_erased<BD: BitDepth>(
 }
 
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn emu_edge_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn emu_edge_c_erased<BD: BitDepth>(
     bw: isize,
     bh: isize,
     iw: isize,
@@ -1922,7 +1926,7 @@ unsafe extern "C" fn emu_edge_c_erased<BD: BitDepth>(
     emu_edge_rust::<BD>(bw, bh, iw, ih, x, y, dst, dst_stride, r#ref)
 }
 
-unsafe extern "C" fn resize_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn resize_c_erased<BD: BitDepth>(
     _dst_ptr: *mut DynPixel,
     _dst_stride: isize,
     _src_ptr: *const DynPixel,

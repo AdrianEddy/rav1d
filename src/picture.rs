@@ -86,7 +86,7 @@ impl Rav1dPictureParameters {
 ///
 /// * `p_c` must be from a `&mut Dav1dPicture`.
 /// * `cookie` must be from a `&Arc<MemPool<u8>>`.
-unsafe extern "C" fn dav1d_default_picture_alloc(
+unsafe extern "C-unwind" fn dav1d_default_picture_alloc(
     p_c: *mut Dav1dPicture,
     cookie: Option<SendSyncNonNull<c_void>>,
 ) -> Dav1dResult {
@@ -150,7 +150,7 @@ unsafe extern "C" fn dav1d_default_picture_alloc(
 /// # Safety
 ///
 /// * `p` is from a `&mut Dav1dPicture` initialized by [`dav1d_default_picture_alloc`].
-unsafe extern "C" fn dav1d_default_picture_release(
+unsafe extern "C-unwind" fn dav1d_default_picture_release(
     p: *mut Dav1dPicture,
     _cookie: Option<SendSyncNonNull<c_void>>,
 ) {
@@ -186,7 +186,7 @@ impl Rav1dPicAllocator {
         let alloc = fn_addr_eq(
             self.alloc_picture_callback,
             dav1d_default_picture_alloc
-                as unsafe extern "C" fn(
+                as unsafe extern "C-unwind" fn(
                     *mut Dav1dPicture,
                     Option<SendSyncNonNull<c_void>>,
                 ) -> Dav1dResult,
@@ -194,7 +194,7 @@ impl Rav1dPicAllocator {
         let release = fn_addr_eq(
             self.release_picture_callback,
             dav1d_default_picture_release
-                as unsafe extern "C" fn(*mut Dav1dPicture, Option<SendSyncNonNull<c_void>>),
+                as unsafe extern "C-unwind" fn(*mut Dav1dPicture, Option<SendSyncNonNull<c_void>>),
         );
         assert!(alloc == release); // This should be impossible since these `fn`s are private.
         alloc && release

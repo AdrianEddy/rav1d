@@ -28,7 +28,7 @@
 ///
 /// * `decl_fn!`:
 ///     A macro that, given a `fn $fn_name:ident`,
-///     declares an `extern "C" fn` with the `fn` signature provided.
+///     declares an `extern "C-unwind" fn` with the `fn` signature provided.
 ///     This macro can and is meant to be used with [`bd_fn!`].
 ///
 /// This ensures that the `fn` signature is consistent between all of these
@@ -39,14 +39,14 @@
 /// [`enum_map!`]: crate::enum_map::enum_map
 /// [`bd_fn!`]: crate::include::common::bitdepth::bd_fn
 macro_rules! wrap_fn_ptr {
-    ($vis:vis unsafe extern "C" fn $name:ident(
+    ($vis:vis unsafe extern "C-unwind" fn $name:ident(
             $($arg_name:ident: $arg_ty:ty),*$(,)?
     ) -> $return_ty:ty) => {
         $vis mod $name {
             use $crate::enum_map::DefaultValue;
             use super::*;
 
-            pub type FnPtr = unsafe extern "C" fn($($arg_name: $arg_ty),*) -> $return_ty;
+            pub type FnPtr = unsafe extern "C-unwind" fn($($arg_name: $arg_ty),*) -> $return_ty;
 
             /// A newtype wrapped [`FnPtr`].
             ///
@@ -69,7 +69,7 @@ macro_rules! wrap_fn_ptr {
 
             impl DefaultValue for Fn {
                 const DEFAULT: Self = {
-                    extern "C" fn default_unimplemented(
+                    extern "C-unwind" fn default_unimplemented(
                         $($arg_name: $arg_ty,)*
                     ) -> $return_ty {
                         $(let _ = $arg_name;)*
@@ -83,7 +83,7 @@ macro_rules! wrap_fn_ptr {
             #[allow(unused_macros)]
             macro_rules! decl_fn {
                 (fn $fn_name:ident) => {{
-                    extern "C" {
+                    extern "C-unwind" {
                         fn $fn_name($($arg_name: $arg_ty,)*) -> $return_ty;
                     }
 

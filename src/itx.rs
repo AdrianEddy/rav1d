@@ -238,7 +238,7 @@ fn inv_txfm_add_rust<const W: usize, const H: usize, const TYPE: TxfmType, BD: B
 ///
 /// Must be called by [`itxfm::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn inv_txfm_add_c_erased<
+unsafe extern "C-unwind" fn inv_txfm_add_c_erased<
     const W: usize,
     const H: usize,
     const TYPE: TxfmType,
@@ -260,7 +260,7 @@ unsafe extern "C" fn inv_txfm_add_c_erased<
     inv_txfm_add_rust::<W, H, TYPE, BD>(dst, coeff, eob, bd)
 }
 
-wrap_fn_ptr!(unsafe extern "C" fn itxfm(
+wrap_fn_ptr!(unsafe extern "C-unwind" fn itxfm(
     dst_ptr: *mut DynPixel,
     dst_stride: isize,
     coeff: *mut DynCoef,

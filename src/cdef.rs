@@ -41,7 +41,7 @@ bitflags! {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn cdef(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn cdef(
     dst_ptr: *mut DynPixel,
     stride: ptrdiff_t,
     left: *const [LeftPixelRow2px<DynPixel>; 8],
@@ -115,7 +115,7 @@ impl cdef::Fn {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn cdef_dir(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn cdef_dir(
     dst_ptr: *const DynPixel,
     dst_stride: ptrdiff_t,
     variance: &mut c_uint,
@@ -374,7 +374,11 @@ fn cdef_filter_block_rust<BD: BitDepth>(
 ///
 /// Must be called by [`cdef::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn cdef_filter_block_c_erased<BD: BitDepth, const W: usize, const H: usize>(
+unsafe extern "C-unwind" fn cdef_filter_block_c_erased<
+    BD: BitDepth,
+    const W: usize,
+    const H: usize,
+>(
     _dst_ptr: *mut DynPixel,
     _stride: ptrdiff_t,
     left: *const [LeftPixelRow2px<DynPixel>; 8],
@@ -423,7 +427,7 @@ unsafe extern "C" fn cdef_filter_block_c_erased<BD: BitDepth, const W: usize, co
 ///
 /// Must be called by [`cdef_dir::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn cdef_find_dir_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn cdef_find_dir_c_erased<BD: BitDepth>(
     _img_ptr: *const DynPixel,
     _stride: ptrdiff_t,
     variance: &mut c_uint,
@@ -519,7 +523,7 @@ mod neon {
 
     use super::*;
 
-    wrap_fn_ptr!(unsafe extern "C" fn padding(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn padding(
         tmp: *mut MaybeUninit<u16>,
         src: *const DynPixel,
         src_stride: ptrdiff_t,
@@ -561,7 +565,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn filter(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn filter(
         dst: *mut DynPixel,
         dst_stride: ptrdiff_t,
         tmp: *const MaybeUninit<u16>,
@@ -620,7 +624,7 @@ mod neon {
     }
 
     #[deny(unsafe_op_in_unsafe_fn)]
-    pub unsafe extern "C" fn cdef_filter_neon_erased<
+    pub unsafe extern "C-unwind" fn cdef_filter_neon_erased<
         BD: BitDepth,
         const W: usize,
         const H: usize,

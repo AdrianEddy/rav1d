@@ -101,7 +101,7 @@ impl LooprestorationParams {
     }
 }
 
-wrap_fn_ptr!(pub unsafe extern "C" fn loop_restoration_filter(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn loop_restoration_filter(
     dst_ptr: *mut DynPixel,
     dst_stride: ptrdiff_t,
     left: *const LeftPixelRow<DynPixel>,
@@ -346,7 +346,7 @@ fn reconstruct_lpf_offset<BD: BitDepth>(
 ///
 /// Must be called by [`loop_restoration_filter::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn wiener_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn wiener_c_erased<BD: BitDepth>(
     _p_ptr: *mut DynPixel,
     _stride: ptrdiff_t,
     left: *const LeftPixelRow<DynPixel>,
@@ -762,7 +762,7 @@ fn selfguided_filter<BD: BitDepth>(
 ///
 /// Must be called by [`loop_restoration_filter::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn sgr_5x5_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn sgr_5x5_c_erased<BD: BitDepth>(
     _p_ptr: *mut DynPixel,
     _stride: ptrdiff_t,
     left: *const LeftPixelRow<DynPixel>,
@@ -828,7 +828,7 @@ fn sgr_5x5_rust<BD: BitDepth>(
 ///
 /// Must be called by [`loop_restoration_filter::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn sgr_3x3_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn sgr_3x3_c_erased<BD: BitDepth>(
     _p_ptr: *mut DynPixel,
     _stride: ptrdiff_t,
     left: *const LeftPixelRow<DynPixel>,
@@ -889,7 +889,7 @@ fn sgr_3x3_rust<BD: BitDepth>(
 ///
 /// Must be called by [`loop_restoration_filter::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn sgr_mix_c_erased<BD: BitDepth>(
+unsafe extern "C-unwind" fn sgr_mix_c_erased<BD: BitDepth>(
     _p_ptr: *mut DynPixel,
     _stride: ptrdiff_t,
     left: *const LeftPixelRow<DynPixel>,
@@ -960,7 +960,7 @@ mod neon {
     use crate::align::Align16;
     use crate::include::common::bitdepth::bd_fn;
 
-    wrap_fn_ptr!(unsafe extern "C" fn wiener_filter_h(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn wiener_filter_h(
         dst: *mut i16,
         left: *const LeftPixelRow<DynPixel>,
         src: *const DynPixel,
@@ -995,7 +995,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn wiener_filter_v(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn wiener_filter_v(
         dst: *mut DynPixel,
         stride: ptrdiff_t,
         mid: *const i16,
@@ -1033,7 +1033,7 @@ mod neon {
     ///
     /// Must be called by [`loop_restoration_filter::Fn::call`].
     #[deny(unsafe_op_in_unsafe_fn)]
-    pub unsafe extern "C" fn wiener_filter_neon_erased<BD: BitDepth>(
+    pub unsafe extern "C-unwind" fn wiener_filter_neon_erased<BD: BitDepth>(
         p: *mut DynPixel,
         stride: ptrdiff_t,
         left: *const LeftPixelRow<DynPixel>,
@@ -1118,7 +1118,7 @@ mod neon {
         );
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_box3_h(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_box3_h(
         sumsq: *mut i32,
         sum: *mut i16,
         left: *const LeftPixelRow<DynPixel>,
@@ -1156,7 +1156,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_box_v(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_box_v(
         sumsq: *mut i32,
         sum: *mut i16,
         w: c_int,
@@ -1181,7 +1181,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_calc_ab(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_calc_ab(
         a: *mut i32,
         b: *mut i16,
         w: c_int,
@@ -1217,7 +1217,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_finish_filter(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_finish_filter(
         tmp: &mut Align16<[i16; 64 * 384]>,
         src: *const DynPixel,
         stride: ptrdiff_t,
@@ -1321,7 +1321,7 @@ mod neon {
         sgr_finish_filter::Fn::neon1::<BD>().call::<BD>(tmp, src, a, b, w, h);
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_box5_h(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_box5_h(
         sumsq: *mut i32,
         sum: *mut i16,
         left: *const LeftPixelRow<DynPixel>,
@@ -1426,7 +1426,7 @@ mod neon {
         sgr_finish_filter::Fn::neon2::<BD>().call::<BD>(tmp, src, a, b, w, h);
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_weighted1(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_weighted1(
         dst: *mut DynPixel,
         dst_stride: ptrdiff_t,
         src: *const DynPixel,
@@ -1464,7 +1464,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_weighted2(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_weighted2(
         dst: *mut DynPixel,
         dst_stride: ptrdiff_t,
         src: *const DynPixel,
@@ -1581,7 +1581,7 @@ mod neon {
         b.rotate_left(MID);
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_box_row_h(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_box_row_h(
         sumsq: *mut i32,
         sum: *mut i16,
         left: *const LeftPixelRow<DynPixel>,
@@ -1620,7 +1620,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_box35_row_h(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_box35_row_h(
         sumsq3: *mut i32,
         sum3: *mut i16,
         sumsq5: *mut i32,
@@ -1659,7 +1659,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_box_vert(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_box_vert(
         sumsq: *mut *mut i32,
         sum: *mut *mut i16,
         aa: *mut i32,
@@ -1723,7 +1723,7 @@ mod neon {
         rotate::<5, 2>(sumsq, sum);
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_finish_weighted1(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_finish_weighted1(
         dst: *mut DynPixel,
         a_ptrs: *mut *mut i32,
         b_ptrs: *mut *mut i16,
@@ -1760,7 +1760,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_finish_weighted2(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_finish_weighted2(
         dst: *mut DynPixel,
         stride: ptrdiff_t,
         a_ptrs: *mut *mut i32,
@@ -1801,7 +1801,7 @@ mod neon {
         }
     }
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_finish_filter_2rows(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_finish_filter_2rows(
         tmp: *mut i16,
         src: *const DynPixel,
         src_stride: ptrdiff_t,
@@ -1898,7 +1898,7 @@ mod neon {
 
     const FILTER_OUT_STRIDE: usize = 384;
 
-    wrap_fn_ptr!(unsafe extern "C" fn sgr_weighted2(
+    wrap_fn_ptr!(unsafe extern "C-unwind" fn sgr_weighted2(
         dst: *mut DynPixel,
         dst_stride: ptrdiff_t,
         t1: *const i16,
@@ -3310,7 +3310,7 @@ mod neon_erased {
     ///
     /// Must be called by [`loop_restoration_filter::Fn::call`].
     #[deny(unsafe_op_in_unsafe_fn)]
-    pub unsafe extern "C" fn sgr_filter_5x5_neon_erased<BD: BitDepth>(
+    pub unsafe extern "C-unwind" fn sgr_filter_5x5_neon_erased<BD: BitDepth>(
         _p_ptr: *mut DynPixel,
         _stride: ptrdiff_t,
         left: *const LeftPixelRow<DynPixel>,
@@ -3339,7 +3339,7 @@ mod neon_erased {
     ///
     /// Must be called by [`loop_restoration_filter::Fn::call`].
     #[deny(unsafe_op_in_unsafe_fn)]
-    pub unsafe extern "C" fn sgr_filter_3x3_neon_erased<BD: BitDepth>(
+    pub unsafe extern "C-unwind" fn sgr_filter_3x3_neon_erased<BD: BitDepth>(
         _p_ptr: *mut DynPixel,
         _stride: ptrdiff_t,
         left: *const LeftPixelRow<DynPixel>,
@@ -3368,7 +3368,7 @@ mod neon_erased {
     ///
     /// Must be called by [`loop_restoration_filter::Fn::call`].
     #[deny(unsafe_op_in_unsafe_fn)]
-    pub unsafe extern "C" fn sgr_filter_mix_neon_erased<BD: BitDepth>(
+    pub unsafe extern "C-unwind" fn sgr_filter_mix_neon_erased<BD: BitDepth>(
         _p_ptr: *mut DynPixel,
         _stride: ptrdiff_t,
         left: *const LeftPixelRow<DynPixel>,

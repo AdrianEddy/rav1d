@@ -26,7 +26,7 @@ use crate::strided::Strided as _;
 use crate::with_offset::WithOffset;
 use crate::wrap_fn_ptr::wrap_fn_ptr;
 
-wrap_fn_ptr!(pub unsafe extern "C" fn loopfilter_sb(
+wrap_fn_ptr!(pub unsafe extern "C-unwind" fn loopfilter_sb(
     dst_ptr: *mut DynPixel,
     stride: ptrdiff_t,
     mask: &[u32; 3],
@@ -359,7 +359,11 @@ fn loop_filter_sb128_rust<BD: BitDepth, const HV: usize, const YUV: usize>(
 ///
 /// Must be called by [`loopfilter_sb::Fn::call`].
 #[deny(unsafe_op_in_unsafe_fn)]
-unsafe extern "C" fn loop_filter_sb128_c_erased<BD: BitDepth, const HV: usize, const YUV: usize>(
+unsafe extern "C-unwind" fn loop_filter_sb128_c_erased<
+    BD: BitDepth,
+    const HV: usize,
+    const YUV: usize,
+>(
     _dst_ptr: *mut DynPixel,
     _stride: ptrdiff_t,
     vmask: &[u32; 3],
