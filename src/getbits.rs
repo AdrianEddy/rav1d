@@ -185,9 +185,19 @@ impl<'a> GetBits<'a> {
         self.state = 0;
     }
 
+    /// The position in bits, counting the bits read past the end too.
+    ///
+    /// Reads past the end leave `bits_left` below zero (`refill` reads nothing),
+    /// as dav1d's `int` does, and dav1d's `unsigned` arithmetic in
+    /// `dav1d_get_bits_pos` then counts them: so does this, without wrapping.
     #[inline]
     pub const fn pos(&self) -> usize {
-        self.index * u8::BITS as usize - self.bits_left as usize
+        let bits = self.index * u8::BITS as usize;
+        if self.bits_left >= 0 {
+            bits - self.bits_left as usize
+        } else {
+            bits + self.bits_left.unsigned_abs() as usize
+        }
     }
 
     pub const fn byte_pos(&self) -> usize {
@@ -232,4 +242,16 @@ impl<'a> Index<usize> for GetBits<'a> {
     fn index(&self, index: usize) -> &Self::Output {
         self.data.index(self.index + index)
     }
+}
+
+#[test]
+fn pos_counts_the_bits_read_past_the_end() {
+    let mut gb = GetBits::new(&[0x0A]);
+    assert_eq!(gb.get_bits(8), 0x0A);
+    assert_eq!(gb.pos(), 8);
+    // Past the end, `refill` reads nothing and flags the error, and `bits_left`
+    // goes below zero, as dav1d's `int` does: the position still counts the bits.
+    assert_eq!(gb.get_bits(8), 0);
+    assert_ne!(gb.has_error(), 0);
+    assert_eq!(gb.pos(), 16);
 }
