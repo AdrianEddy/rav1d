@@ -1,5 +1,4 @@
 use std::any::type_name;
-use std::process::abort;
 
 fn type_name_of<T>(_: &T) -> &'static str {
     type_name::<T>()
@@ -12,9 +11,14 @@ pub fn parent_type_name_of<T>(t: &T) -> &'static str {
     name
 }
 
-pub fn debug_abort() {
+/// A failed input validation check is the caller's bug: with debug assertions it
+/// panics, where dav1d's `validate_input_or_ret` aborts. rav1d's API is
+/// `extern "C-unwind"`, so the panic unwinds out of it to a caller that can catch
+/// it, where an abort would end the process. The panic's location is the check's.
+#[track_caller]
+pub fn debug_panic(condition: &str) {
     if cfg!(debug_assertions) {
-        abort();
+        panic!("Input validation check `{condition}` failed");
     }
 }
 
@@ -56,7 +60,7 @@ impl ValidatedIntoResult<(), ()> for bool {
 
 macro_rules! validate_input {
     ($condition:expr, $block:block) => {{
-        use $crate::include::common::validate::{debug_abort, func_name, ValidatedIntoResult};
+        use $crate::include::common::validate::{debug_panic, func_name, ValidatedIntoResult};
 
         // Needs to be outside of the closure.
         let func_name = func_name!();
@@ -71,7 +75,7 @@ macro_rules! validate_input {
                 column!(),
             );
             $block;
-            debug_abort();
+            debug_panic(stringify!($condition));
             e
         })
     }};
