@@ -726,7 +726,10 @@ fn add_temporal_candidate(
     let last = *cnt;
     if r#ref.r#ref[1] == -1 {
         if let Some((globalmv_ctx, gmv)) = globalmv {
-            *globalmv_ctx = ((mv.x - gmv[0].x).abs() | (mv.y - gmv[0].y).abs() >= 16) as i32;
+            // dav1d's `abs` of an `int` difference: a global motion vector can
+            // be anything in `i16` (`get_gmv_2d` cuts the affine model's vector
+            // to `i16`), so the difference and its `abs` can leave `i16`.
+            *globalmv_ctx = (mv.x.abs_diff(gmv[0].x) | mv.y.abs_diff(gmv[0].y) >= 16) as i32;
         }
 
         for cand in &mut mvstack[..last] {
