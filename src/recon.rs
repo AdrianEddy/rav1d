@@ -153,7 +153,10 @@ fn read_golomb(msac: &mut MsacContext) -> u32 {
         val = (val << 1) + rav1d_msac_decode_bool_equi(msac) as u32;
     }
 
-    val - 1
+    // A length of 32 shifts the leading 1 out, so 32 zero value bits leave
+    // `val` at 0: dav1d's `unsigned` subtraction wraps to `u32::MAX`, which
+    // the callers take (`wrapping_add(15)`, then `& 0xfffff`).
+    val.wrapping_sub(1)
 }
 
 trait ReadInt {
