@@ -16,6 +16,9 @@ use crate::levels::{
 use crate::refmvs::RefMvsCandidate;
 use crate::tables::TxfmInfo;
 
+#[cfg(test)]
+mod tests;
+
 #[derive(Default)]
 pub struct BlockContext {
     pub mode: DisjointMut<Align8<[u8; 32]>>,
@@ -638,8 +641,11 @@ pub fn get_cur_frame_segid(
 
 #[inline]
 fn fix_int_mv_precision(mv: &mut Mv) {
-    mv.x = (mv.x - (mv.x >> 15) + 3) & !7;
-    mv.y = (mv.y - (mv.y >> 15) + 3) & !7;
+    // dav1d rounds in `int` and stores the result in its `int16_t`: 32765 to
+    // 32767 (`get_gmv_2d` cuts the affine model's vector to `i16`) round to
+    // 32768, which wraps to `i16::MIN`. The subtraction never leaves `i16`.
+    mv.x = (mv.x - (mv.x >> 15)).wrapping_add(3) & !7;
+    mv.y = (mv.y - (mv.y >> 15)).wrapping_add(3) & !7;
 }
 
 #[inline]
