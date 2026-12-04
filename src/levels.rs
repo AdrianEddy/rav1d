@@ -13,6 +13,9 @@ use crate::enum_map::{DefaultValue, EnumKey};
 use crate::in_range::InRange;
 use crate::include::dav1d::headers::Rav1dFilterMode;
 
+#[cfg(test)]
+mod tests;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, FromRepr)]
 pub enum ObuMetaType {
     HdrCll = 1,
@@ -382,9 +385,11 @@ impl Neg for Mv {
     type Output = Self;
 
     fn neg(self) -> Self::Output {
+        // dav1d negates each `int16_t` as `int` and stores the result back, so
+        // `i16::MIN` (a damaged stream's vector can hold it) stays `i16::MIN`.
         Self {
-            y: -self.y,
-            x: -self.x,
+            y: self.y.wrapping_neg(),
+            x: self.x.wrapping_neg(),
         }
     }
 }
