@@ -21,6 +21,9 @@ use crate::intra_edge::EdgeFlags;
 use crate::levels::{BlockSize, Mv, UnalignedMv};
 use crate::wrap_fn_ptr::wrap_fn_ptr;
 
+#[cfg(test)]
+mod tests;
+
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 #[repr(C, packed)]
 pub struct RefMvsTemporalBlock {
@@ -1574,7 +1577,11 @@ fn save_tmvs_rust(
             let block = |i: usize| {
                 let mv = cand_b.mv.mv[i];
                 let r#ref = cand_b.r#ref.r#ref[i];
-                if r#ref > 0 && ref_sign[r#ref as usize - 1] != 0 && mv.y.abs() | mv.x.abs() < 4096
+                // dav1d's `abs` in `int`: `i16::MIN`, which a damaged stream's
+                // vector can hold, is 32768, not below 4096.
+                if r#ref > 0
+                    && ref_sign[r#ref as usize - 1] != 0
+                    && mv.y.unsigned_abs() | mv.x.unsigned_abs() < 4096
                 {
                     Some(RefMvsTemporalBlock {
                         mv: mv.into_unaligned(),
