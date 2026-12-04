@@ -173,11 +173,15 @@ fn read_mv_residual(ts_c: &mut Rav1dTileStateContext, ref_mv: &mut Mv, mv_prec: 
 
     let mv_cdf = &mut ts_c.cdf.mv;
 
+    // dav1d adds as `int` and stores the sum in its `int16_t`, which wraps
+    // when a damaged stream's sum leaves `i16`.
     if mv_joint.contains(MVJoint::V) {
-        ref_mv.y += read_mv_component_diff(&mut ts_c.msac, &mut mv_cdf.comp[0], mv_prec) as i16;
+        let diff = read_mv_component_diff(&mut ts_c.msac, &mut mv_cdf.comp[0], mv_prec);
+        ref_mv.y = ref_mv.y.wrapping_add(diff as i16);
     }
     if mv_joint.contains(MVJoint::H) {
-        ref_mv.x += read_mv_component_diff(&mut ts_c.msac, &mut mv_cdf.comp[1], mv_prec) as i16;
+        let diff = read_mv_component_diff(&mut ts_c.msac, &mut mv_cdf.comp[1], mv_prec);
+        ref_mv.x = ref_mv.x.wrapping_add(diff as i16);
     }
 }
 
